@@ -1,0 +1,267 @@
+:root {
+  color-scheme: light;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background-color: #0f1115;
+  color: #f5f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0f1115;
+}
+
+.app {
+  min-height: 100vh;
+  padding: 32px 48px 64px;
+  background: radial-gradient(circle at top, #1b2030 0%, #0f1115 60%);
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 12px;
+  margin: 0 0 12px;
+  color: #aab2c8;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 40px;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 520px;
+  color: #c2c7d5;
+  line-height: 1.5;
+}
+
+.hero-card {
+  background: #151a25;
+  border: 1px solid #2a3140;
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  min-width: 240px;
+}
+
+.hero-stat span {
+  display: block;
+  color: #8b94ad;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.hero-stat strong {
+  font-size: 16px;
+}
+
+.layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  background: #151a25;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #2a3140;
+  box-shadow: 0 15px 35px rgba(6, 8, 16, 0.35);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.response-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.form-row.split {
+  flex-direction: row;
+  gap: 16px;
+}
+
+.form-row.split > div {
+  flex: 1;
+}
+
+label {
+  font-size: 13px;
+  color: #9ca4ba;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #2a3140;
+  background: #0f131c;
+  color: #f5f6f8;
+  font-size: 14px;
+}
+
+textarea {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #4cc9f0, #4361ee);
+  border: none;
+  color: #0d1020;
+  padding: 12px 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ghost-button {
+  background: transparent;
+  border: 1px solid #2a3140;
+  color: #c2c7d5;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.headers-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.header-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-green {
+  background: rgba(46, 196, 132, 0.2);
+  color: #52f2a7;
+  border: 1px solid rgba(46, 196, 132, 0.5);
+}
+
+.status-red {
+  background: rgba(239, 83, 80, 0.2);
+  color: #ff7c7c;
+  border: 1px solid rgba(239, 83, 80, 0.5);
+}
+
+.status-orange {
+  background: rgba(255, 164, 38, 0.2);
+  color: #ffd27f;
+  border: 1px solid rgba(255, 164, 38, 0.5);
+}
+
+.response-viewer textarea {
+  background: #0b0f18;
+}
+
+.response-meta {
+  display: flex;
+  gap: 16px;
+  color: #9ca4ba;
+  font-size: 13px;
+}
+
+.response-section {
+  margin-top: 18px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.diagnostics {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.diagnostics ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #c2c7d5;
+}
+
+.error-banner {
+  background: rgba(239, 83, 80, 0.15);
+  border: 1px solid rgba(239, 83, 80, 0.4);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 0 0 12px;
+  color: #ff9a9a;
+}
+
+.empty-state {
+  text-align: center;
+  color: #9ca4ba;
+}
+
+@media (max-width: 720px) {
+  .app {
+    padding: 24px;
+  }
+
+  .form-row.split {
+    flex-direction: column;
+  }
+
+  .header-row {
+    grid-template-columns: 1fr;
+  }
+}
