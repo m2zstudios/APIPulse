@@ -1,6 +1,8 @@
 const FAST_THRESHOLD_MS = 800;
 const SLOW_THRESHOLD_MS = 2000;
 
+const hostingPatterns = ["onrender.com", "railway.app", "fly.dev"];
+
 const normalizeHeaderMap = (headers) => {
   const map = {};
   headers.forEach(([key, value]) => {
@@ -31,13 +33,26 @@ export const diagnoseResponse = ({
   responseTime,
   headers,
   bodyText,
-  errorType
+  errorType,
+  url,
+  baselineAverage,
+  baselineMultiplier,
+  isRootEndpoint
 }) => {
   const rules = [];
   const fixes = [];
   const headerMap = normalizeHeaderMap(headers || []);
   const contentType = headerMap["content-type"] || "";
   const hasBody = bodyText !== null && bodyText !== undefined && bodyText.trim().length > 0;
+  let hostname = "";
+  if (url) {
+    try {
+      hostname = new URL(url).hostname;
+    } catch (error) {
+      hostname = "";
+    }
+  }
+  const hasHostingHint = hostingPatterns.some((pattern) => hostname.includes(pattern));
 
   if (errorType) {
     rules.push(`Request failed due to ${errorType}.`);
@@ -52,7 +67,8 @@ export const diagnoseResponse = ({
       health: "red",
       summary: "Not working",
       rules,
-      fixes
+      fixes,
+      risk: "high"
     };
   }
 
@@ -63,7 +79,8 @@ export const diagnoseResponse = ({
       health: "red",
       summary: "Not working",
       rules,
-      fixes
+      fixes,
+      risk: "high"
     };
   }
 
@@ -84,12 +101,30 @@ export const diagnoseResponse = ({
       health: "red",
       summary: "Not working",
       rules,
-      fixes
+      fixes,
+      risk: "high"
     };
   }
 
   if (responseTime > SLOW_THRESHOLD_MS) {
     rules.push(`Slow response time detected (${responseTime} ms).`);
+  }
+
+  if (baselineAverage && baselineMultiplier >= 2) {
+    rules.push(
+      `Latency spike detected. Current is ${baselineMultiplier.toFixed(
+        1
+      )}× the baseline average (${baselineAverage} ms).`
+    );
+  }
+
+  if (hasHostingHint) {
+    rules.push("Free-tier hosting detected. Cold starts expected.");
+    fixes.push("Warm the service or upgrade hosting tier to reduce cold starts.");
+  }
+
+  if (isRootEndpoint) {
+    rules.push("Try testing a specific business endpoint for accurate health.");
   }
 
   if (!contentType) {
@@ -113,7 +148,8 @@ export const diagnoseResponse = ({
       health: "orange",
       summary: "Working but risky",
       rules,
-      fixes
+      fixes,
+      risk: "moderate"
     };
   }
 
@@ -124,7 +160,8 @@ export const diagnoseResponse = ({
       health: "orange",
       summary: "Working but risky",
       rules,
-      fixes
+      fixes,
+      risk: "moderate"
     };
   }
 
@@ -132,6 +169,7 @@ export const diagnoseResponse = ({
     health: "green",
     summary: "Working",
     rules: ["Healthy response with fast latency."],
-    fixes: []
+    fixes: [],
+    risk: "low"
   };
 };

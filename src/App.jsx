@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { HeadersEditor } from "./components/HeadersEditor";
 import { RequestForm } from "./components/RequestForm";
 import { ResponseViewer } from "./components/ResponseViewer";
@@ -8,6 +8,7 @@ import "./index.css";
 
 const DEFAULT_HEADERS = [{ key: "", value: "" }];
 const REQUEST_TIMEOUT_MS = 10000;
+const BASELINE_SAMPLE_SIZE = 5;
 
 const buildHeaders = (headers, bodyFormat) => {
   const headerMap = {};
@@ -50,6 +51,7 @@ export default function App() {
   const [diagnostics, setDiagnostics] = useState(null);
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const baselineRef = useRef({});
 
   const normalizedHeaders = useMemo(
     () => buildHeaders(headers, bodyFormat),
@@ -90,9 +92,28 @@ export default function App() {
 
       const result = await fetch(url, fetchOptions);
       const responseTime = stopTimer();
+      const baselineSamples = baselineRef.current[url] || [];
+      const baselineAverage =
+        baselineSamples.length > 0
+          ? Math.round(
+              baselineSamples.reduce((total, time) => total + time, 0) /
+                baselineSamples.length
+            )
+          : null;
+      const baselineMultiplier = baselineAverage
+        ? responseTime / baselineAverage
+        : 0;
       const responseHeaders = toHeaderEntries(result.headers);
       const contentType = result.headers.get("content-type") || "";
       let bodyText = "";
+      let isRootEndpoint = false;
+
+      try {
+        const parsedUrl = new URL(url);
+        isRootEndpoint = parsedUrl.pathname === "/" || parsedUrl.pathname === "";
+      } catch (error) {
+        isRootEndpoint = false;
+      }
 
       if (contentType.includes("application/json")) {
         const json = await result.json();
@@ -109,14 +130,22 @@ export default function App() {
       };
 
       setResponse(responseData);
-      setDiagnostics(
-        diagnoseResponse({
-          status: responseData.status,
-          responseTime: responseData.responseTime,
-          headers: responseData.headers,
-          bodyText: responseData.bodyText
-        })
+      const nextDiagnostics = diagnoseResponse({
+        status: responseData.status,
+        responseTime: responseData.responseTime,
+        headers: responseData.headers,
+        bodyText: responseData.bodyText,
+        url,
+        baselineAverage,
+        baselineMultiplier,
+        isRootEndpoint
+      });
+      setDiagnostics(nextDiagnostics);
+
+      const nextSamples = [...baselineSamples, responseTime].slice(
+        -BASELINE_SAMPLE_SIZE
       );
+      baselineRef.current = { ...baselineRef.current, [url]: nextSamples };
     } catch (error) {
       const responseTime = stopTimer();
       let errorType = "network";
@@ -137,7 +166,8 @@ export default function App() {
           responseTime,
           headers: [],
           bodyText: "",
-          errorType
+          errorType,
+          url
         })
       );
       setErrorMessage(
@@ -160,6 +190,27 @@ export default function App() {
     } catch (error) {
       setErrorMessage("Unable to copy to clipboard.");
     }
+  };
+
+  const handleExportReport = () => {
+    if (!response || !diagnostics) {
+      return;
+    }
+    const report = {
+      url,
+      status: diagnostics.health,
+      latency: response.responseTime,
+      risk: diagnostics.risk,
+      suggested_fix: diagnostics.fixes?.[0] || ""
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], {
+      type: "application/json"
+    });
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = "api-pulse-report.json";
+    anchor.click();
+    URL.revokeObjectURL(anchor.href);
   };
 
   return (
@@ -216,6 +267,7 @@ export default function App() {
                   : ""
               )
             }
+            onExportReport={handleExportReport}
           />
         </section>
       </main>

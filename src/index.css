@@ -97,6 +97,14 @@ h1 {
   margin-bottom: 16px;
 }
 
+.response-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .form-row {
   display: flex;
   flex-direction: column;

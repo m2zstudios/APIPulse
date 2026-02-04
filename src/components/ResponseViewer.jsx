@@ -7,7 +7,8 @@ export const ResponseViewer = ({
   response,
   diagnostics,
   onCopyBody,
-  onCopyHeaders
+  onCopyHeaders,
+  onExportReport
 }) => {
   if (!response) {
     return (
@@ -28,7 +29,17 @@ export const ResponseViewer = ({
             <span>Time: {response.responseTime} ms</span>
           </div>
         </div>
-        <StatusBadge health={diagnostics?.health} summary={diagnostics?.summary} />
+        <div className="response-actions">
+          <button
+            type="button"
+            className="ghost-button"
+            onClick={onExportReport}
+            disabled={!diagnostics}
+          >
+            Export report
+          </button>
+          <StatusBadge health={diagnostics?.health} summary={diagnostics?.summary} />
+        </div>
       </div>
 
       <div className="response-section">
